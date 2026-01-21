@@ -1,4 +1,3 @@
-use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use serde_with::skip_serializing_none;
 
@@ -13,17 +12,12 @@ pub struct MsoMdocFormatMetadata {
     pub id: MsoMdocFormat,
 
     pub doctype: String,
-
-    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
-    pub claims: IndexMap<String, IndexMap<String, MsoMdocClaimMetadata>>,
-
-    pub order: Option<Vec<String>>,
 }
 
 impl CredentialFormatMetadata for MsoMdocFormatMetadata {
     type Format = MsoMdocFormat;
 
-    type SigningAlgorithm = String;
+    type SigningAlgorithm = i64;
 
     fn id(&self) -> Self::Format {
         self.id
@@ -52,77 +46,18 @@ pub struct MsoMdocClaimDisplay {
 
 #[cfg(test)]
 mod tests {
-    use crate::issuer::metadata::CredentialConfiguration;
+    use crate::issuer::metadata::CredentialConfigurationsSupported;
 
     use super::*;
 
     #[test]
     fn roundtrip() {
-        let expected_json = serde_json::json!(
-            {
-                "format": "mso_mdoc",
-                "doctype": "org.iso.18013.5.1.mDL",
-                "cryptographic_binding_methods_supported": [
-                    "cose_key"
-                ],
-                "credential_signing_alg_values_supported": [
-                    "ES256", "ES384", "ES512"
-                ],
-                "display": [
-                    {
-                        "name": "Mobile Driving License",
-                        "locale": "en-US",
-                        "logo": {
-                            "uri": "https://state.example.org/public/mdl.png",
-                            "alt_text": "state mobile driving license"
-                        },
-                        "background_color": "#12107c",
-                        "text_color": "#FFFFFF"
-                    },
-                    {
-                        "name": "モバイル運転免許証",
-                        "locale": "ja-JP",
-                        "logo": {
-                            "uri": "https://state.example.org/public/mdl.png",
-                            "alt_text": "米国州発行のモバイル運転免許証"
-                        },
-                        "background_color": "#12107c",
-                        "text_color": "#FFFFFF"
-                    }
-                ],
-                "claims": {
-                    "org.iso.18013.5.1": {
-                        "given_name": {
-                            "display": [
-                                {
-                                    "name": "Given Name",
-                                    "locale": "en-US"
-                                },
-                                {
-                                    "name": "名前",
-                                    "locale": "ja-JP"
-                                }
-                            ]
-                        },
-                        "family_name": {
-                            "display": [
-                                {
-                                    "name": "Surname",
-                                    "locale": "en-US"
-                                }
-                            ]
-                        },
-                        "birth_date": {
-                            "mandatory": true
-                        }
-                    },
-                    "org.iso.18013.5.1.aamva": {
-                        "organ_donor": {}
-                    }
-                }
-            }
-        );
-        let credential_configuration: CredentialConfiguration<MsoMdocFormatMetadata> =
+        let expected_json: CredentialConfigurationsSupported<MsoMdocFormatMetadata> =
+            serde_json::from_str(include_str!(
+                "../../../tests/profile/mso_mdoc/issuer_metadata.json"
+            ))
+            .unwrap();
+        let credential_configuration: CredentialConfigurationsSupported<MsoMdocFormatMetadata> =
             serde_path_to_error::deserialize(&mut serde_json::Deserializer::from_str(
                 &serde_json::to_string(&expected_json).unwrap(),
             ))
