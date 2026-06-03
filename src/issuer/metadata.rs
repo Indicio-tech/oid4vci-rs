@@ -293,7 +293,11 @@ pub struct AnyCredentialFormatConfiguration {
     #[serde(rename = "format")]
     pub id: String,
 
-    /// Any format-specific property.
+    /// Any format-specific property. Flattened so this `Unknown` catch-all
+    /// matches ANY configuration that carries a `format` field (e.g. sibling
+    /// `vc+sd-jwt` configs in a mixed-credential issuer's metadata), instead of
+    /// requiring a literal `properties` object that issuers never emit.
+    #[serde(flatten)]
     pub properties: IndexMap<String, serde_json::Value>,
 }
 
